@@ -73,25 +73,48 @@ export async function api(path, options = {}) {
   return null;
 }
 
+/**
+ * Subida de archivos vía XMLHttpRequest, no fetch.
+ *
+ * Desde SDK 54 Expo sustituye el `fetch` global por su implementación WinterCG,
+ * que solo admite string, Blob u objetos con bytes(): al recibir el
+ * `{uri, type, name}` de React Native lanza "Unsupported FormDataPart
+ * implementation". El XHR de React Native sí resuelve ese formato contra el
+ * archivo local, así que las subidas van por ahí.
+ */
 export async function apiUpload(path, formData) {
   const token = await getToken();
-  const headers = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
 
-  const res = await fetch(buildUrl(path), {
-    method: 'POST',
-    headers,
-    body: formData,
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', buildUrl(path));
+
+    if (token) {
+      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    }
+    // El Content-Type lo pone XHR con el boundary del multipart.
+
+    xhr.timeout = 60000;
+
+    xhr.onload = () => {
+      let data = {};
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {}
+
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(data);
+        return;
+      }
+
+      const err = new Error(data.error || `Error ${xhr.status}`);
+      err.status = xhr.status;
+      reject(err);
+    };
+
+    xhr.onerror = () => reject(new Error('No se pudo conectar con el servidor.'));
+    xhr.ontimeout = () => reject(new Error('La subida tardo demasiado. Intenta de nuevo.'));
+
+    xhr.send(formData);
   });
-
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    const err = new Error(data.error || `Error ${res.status}`);
-    err.status = res.status;
-    throw err;
-  }
-
-  return res.json();
 }
