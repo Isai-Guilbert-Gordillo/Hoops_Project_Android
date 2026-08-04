@@ -1,0 +1,36 @@
+import React from 'react';
+import { ScrollView, RefreshControl } from 'react-native';
+import { colors } from '../theme/colors';
+import { globalStyles } from '../theme/styles';
+import ScreenBg from './ScreenBg';
+
+// Contenedor estandar: fondo synthwave + scroll con pull-to-refresh.
+// `fab` flota sobre el scroll (accion principal de la pantalla).
+export default function Screen({ children, onRefresh, refreshing = false, contentStyle, fab }) {
+  return (
+    <ScreenBg>
+      <ScrollView
+        contentContainerStyle={[
+          globalStyles.scrollContent,
+          // el ultimo elemento no debe quedar bajo el FAB (56dp + margen)
+          fab && { paddingBottom: 96 },
+          contentStyle,
+        ]}
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.orange}
+              colors={[colors.orange, colors.pink]}
+              progressBackgroundColor={colors.cardBg}
+            />
+          ) : undefined
+        }
+      >
+        {children}
+      </ScrollView>
+      {fab}
+    </ScreenBg>
+  );
+}
