@@ -1,6 +1,7 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, Alert, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Alert, Pressable, Platform } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, RADIUS } from '../theme/colors';
 import { globalStyles } from '../theme/styles';
 import { api } from '../api/client';
@@ -37,7 +38,14 @@ export default function TournamentDetailScreen({ route, navigation }) {
         api(`/api/tournaments/${id}`),
         api(`/api/tournaments/${id}/standings`).catch(() => []),
       ]);
-      setTournament(t);
+      // El detalle solo devuelve el organizador desde el despliegue que lo
+      // incluyo; mientras tanto se saca del listado, que si lo trae.
+      let organizer = t.organizer;
+      if (!organizer) {
+        const list = await api('/api/tournaments').catch(() => []);
+        organizer = list.find?.((x) => x.id === id)?.organizer;
+      }
+      setTournament({ ...t, organizer });
       setStandings(s);
     } catch {}
   }, [id]);
@@ -92,9 +100,38 @@ export default function TournamentDetailScreen({ route, navigation }) {
     }
   }
 
+  async function handleDelete() {
+    const msg = `Se borrara "${tournament.name}" con sus inscripciones y partidos. Esto no se puede deshacer.`;
+    if (Platform.OS === 'web') {
+      if (!window.confirm(msg)) return;
+      await doDelete();
+      return;
+    }
+    Alert.alert('Eliminar liga', msg, [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Eliminar', style: 'destructive', onPress: doDelete },
+    ]);
+  }
+
+  async function doDelete() {
+    try {
+      await api(`/api/tournaments/${id}`, { method: 'DELETE' });
+      navigation.goBack();
+    } catch (err) {
+      const alert = Platform.OS === 'web' ? window.alert : (m) => Alert.alert('Error', m);
+      alert(err.message);
+    }
+  }
+
   if (!tournament) return null;
 
   const isOwner = !!tournament.isOrganizer;
+  const canDelete = isOwner || user?.role === 'ADMIN';
+  const canScore = canDelete; // mismo permiso que abre la mesa de control en el detalle del partido
+  // El detalle solo trae al organizador desde el despliegue que lo incluyo; si
+  // falta, la fila no se pinta en vez de quedar en blanco.
+  const organizerName = [tournament.organizer?.firstName, tournament.organizer?.lastName]
+    .filter(Boolean).join(' ');
   const matches = tournament.matches || [];
   const regular = matches.filter((m) => m.stage === 'REGULAR');
   const playoffs = matches.filter((m) => m.stage !== 'REGULAR');
@@ -122,6 +159,7 @@ export default function TournamentDetailScreen({ route, navigation }) {
 
       <View style={styles.info}>
         <Row label="Sede" value={tournament.venue} />
+        {!!organizerName && <Row label="Organizador" value={organizerName} />}
         {tournament.startDate && (
           <Row label="Inicio" value={new Date(tournament.startDate).toLocaleDateString()} />
         )}
@@ -139,6 +177,14 @@ export default function TournamentDetailScreen({ route, navigation }) {
           variant="outline"
           tone="gold"
           onPress={() => navigation.navigate('ManageEnrolled', { id: tournament.id })}
+        />
+      )}
+      {canDelete && (
+        <Button
+          label="Eliminar liga"
+          variant="outline"
+          tone="danger"
+          onPress={handleDelete}
         />
       )}
 
@@ -167,7 +213,7 @@ export default function TournamentDetailScreen({ route, navigation }) {
           <EmptyState icon="calendar-outline" message="El calendario aun no se ha generado" />
         ) : (
           regular.map((m) => (
-            <MatchRow key={m.id} match={m} navigation={navigation} />
+            <MatchRow key={m.id} match={m} navigation={navigation} canScore={canScore} />
           ))
         )
       )}
@@ -231,7 +277,7 @@ export default function TournamentDetailScreen({ route, navigation }) {
                     {stage === 'FINAL' ? 'Gran Final' : stage}
                   </Text>
                   {list.map((m) => (
-                    <MatchRow key={m.id} match={m} navigation={navigation} />
+                    <MatchRow key={m.id} match={m} navigation={navigation} canScore={canScore} />
                   ))}
                 </View>
               );
@@ -243,14 +289,17 @@ export default function TournamentDetailScreen({ route, navigation }) {
   );
 }
 
-function MatchRow({ match, navigation }) {
+function MatchRow({ match, navigation, canScore }) {
   const done = match.status === 'FINISHED';
   const homeWon = done && match.homeScore > match.awayScore;
   const awayWon = done && match.awayScore > match.homeScore;
+  const showPlay = canScore && !done;
 
   return (
     <Pressable
-      onPress={() => navigation.navigate('MatchDetail', { id: match.id })}
+      onPress={() => navigation.navigate(
+        showPlay ? 'Scoreboard' : 'MatchDetail', { id: match.id }
+      )}
       android_ripple={{ color: 'rgba(255, 106, 0, 0.15)' }}
       style={({ pressed }) => [styles.matchRow, pressed && styles.matchPressed]}
     >
@@ -261,16 +310,24 @@ function MatchRow({ match, navigation }) {
         </Text>
       </View>
 
-      <View style={styles.matchTeams}>
-        <Text style={[styles.matchTeam, homeWon && styles.matchWinner]} numberOfLines={1}>
-          {match.homeTeam?.name || 'Por definir'}
-        </Text>
-        <Text style={styles.matchScore}>
-          {done ? `${match.homeScore} - ${match.awayScore}` : 'vs'}
-        </Text>
-        <Text style={[styles.matchTeam, styles.matchTeamRight, awayWon && styles.matchWinner]} numberOfLines={1}>
-          {match.awayTeam?.name || 'Por definir'}
-        </Text>
+      <View style={styles.matchTeamsRow}>
+        <View style={styles.matchTeams}>
+          <Text style={[styles.matchTeam, homeWon && styles.matchWinner]} numberOfLines={1}>
+            {match.homeTeam?.name || 'Por definir'}
+          </Text>
+          <Text style={styles.matchScore}>
+            {done ? `${match.homeScore} - ${match.awayScore}` : 'vs'}
+          </Text>
+          <Text style={[styles.matchTeam, styles.matchTeamRight, awayWon && styles.matchWinner]} numberOfLines={1}>
+            {match.awayTeam?.name || 'Por definir'}
+          </Text>
+        </View>
+
+        {showPlay && (
+          <View style={styles.playBtn}>
+            <Ionicons name="play" size={16} color={colors.live} />
+          </View>
+        )}
       </View>
     </Pressable>
   );
@@ -339,10 +396,26 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     width: 22,
   },
-  matchTeams: {
+  matchTeamsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
     marginTop: 12,
+  },
+  matchTeams: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  playBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.live,
+    backgroundColor: 'rgba(43,229,166,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   matchTeam: {
     fontFamily: fonts.bodySemi,

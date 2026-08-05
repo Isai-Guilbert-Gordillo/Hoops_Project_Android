@@ -26,7 +26,7 @@ export default function RegisterScreen({ navigation }) {
       return;
     }
     if (password.length < MIN_PASSWORD_LENGTH) {
-      Alert.alert('Contrasena corta', `Usa al menos ${MIN_PASSWORD_LENGTH} caracteres.`);
+      Alert.alert('Contraseña corta', `Usa al menos ${MIN_PASSWORD_LENGTH} caracteres.`);
       return;
     }
     setLoading(true);
@@ -98,7 +98,7 @@ export default function RegisterScreen({ navigation }) {
 
           <TextField
             ref={passwordRef}
-            label="Contrasena"
+            label="Contraseña"
             placeholder={`Minimo ${MIN_PASSWORD_LENGTH} caracteres`}
             secureTextEntry
             autoComplete="new-password"

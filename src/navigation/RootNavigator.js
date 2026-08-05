@@ -32,6 +32,7 @@ import CreateTournamentScreen from '../screens/CreateTournamentScreen';
 import CreateTeamScreen from '../screens/CreateTeamScreen';
 import ManageTeamScreen from '../screens/ManageTeamScreen';
 import ManageEnrolledScreen from '../screens/ManageEnrolledScreen';
+import ScheduleScreen from '../screens/ScheduleScreen';
 import ScoreboardScreen from '../screens/ScoreboardScreen';
 import AdminScreen from '../screens/AdminScreen';
 import ChangePasswordScreen from '../screens/ChangePasswordScreen';
@@ -190,9 +191,10 @@ export default function RootNavigator() {
           <MainStack.Screen name="CreateTeam" component={CreateTeamScreen} options={{ title: 'Nuevo Equipo' }} />
           <MainStack.Screen name="ManageTeam" component={ManageTeamScreen} options={{ title: 'Gestionar Equipo' }} />
           <MainStack.Screen name="ManageEnrolled" component={ManageEnrolledScreen} options={{ title: 'Inscritos' }} />
+          <MainStack.Screen name="Schedule" component={ScheduleScreen} options={{ title: 'Calendario' }} />
           <MainStack.Screen name="Scoreboard" component={ScoreboardScreen} options={{ title: 'Mesa de Control' }} />
           <MainStack.Screen name="Admin" component={AdminScreen} options={{ title: 'Admin' }} />
-          <MainStack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Contrasena' }} />
+          <MainStack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Contraseña' }} />
         </MainStack.Navigator>
       ) : (
         <AuthNavigator />

@@ -22,11 +22,16 @@ function withAlpha(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-export default function Badge({ label, tone = 'open', dot = false, style }) {
+export default function Badge({ label, tone = 'open', dot = false, pill = false, style }) {
   const color = TONES[tone] || colors.orange;
 
   return (
-    <View style={[styles.badge, { borderColor: color, backgroundColor: withAlpha(color, 0.1) }, style]}>
+    <View style={[
+      styles.badge,
+      pill && styles.pill,
+      { borderColor: color, backgroundColor: withAlpha(color, 0.1) },
+      style,
+    ]}>
       {dot && <View style={[styles.dot, { backgroundColor: color }]} />}
       <Text style={[styles.text, { color }]} numberOfLines={1}>
         {label}
@@ -44,6 +49,13 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 4,
     borderWidth: 1,
+  },
+  // Forma de pildora, para superficies donde el badge flota sobre una tarjeta
+  // en vez de alinearse con texto.
+  pill: {
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
   },
   dot: {
     width: 6,

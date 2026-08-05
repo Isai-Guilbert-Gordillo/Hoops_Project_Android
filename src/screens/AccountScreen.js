@@ -71,7 +71,7 @@ export default function AccountScreen({ navigation }) {
       <Text style={globalStyles.sectionTitle}>Configuracion</Text>
       <MenuRow
         icon="key-outline"
-        label="Cambiar contrasena"
+        label="Cambiar contraseña"
         last
         onPress={() => navigation.navigate('ChangePassword')}
       />
@@ -102,7 +102,7 @@ export default function AccountScreen({ navigation }) {
       </View>
 
       {/* Version */}
-      <Text style={styles.version}>KP Hoops v1.0.0</Text>
+      
     </Screen>
   );
 }

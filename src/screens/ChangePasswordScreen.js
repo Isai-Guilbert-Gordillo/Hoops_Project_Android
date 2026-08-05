@@ -24,11 +24,11 @@ export default function ChangePasswordScreen({ navigation }) {
       return;
     }
     if (next.length < MIN_LENGTH) {
-      Alert.alert('Contrasena corta', `Usa al menos ${MIN_LENGTH} caracteres.`);
+      Alert.alert('Contraseña corta', `Usa al menos ${MIN_LENGTH} caracteres.`);
       return;
     }
     if (next !== confirm) {
-      Alert.alert('No coinciden', 'La nueva contrasena y su confirmacion son distintas.');
+      Alert.alert('No coinciden', 'La nueva contraseña y su confirmacion son distintas.');
       return;
     }
     setLoading(true);
@@ -37,7 +37,7 @@ export default function ChangePasswordScreen({ navigation }) {
         method: 'PUT',
         body: JSON.stringify({ currentPassword: current, newPassword: next }),
       });
-      Alert.alert('Listo', 'Tu contrasena fue actualizada.', [
+      Alert.alert('Listo', 'Tu contraseña fue actualizada.', [
         { text: 'Cerrar', onPress: () => navigation.goBack() },
       ]);
     } catch (err) {
@@ -58,11 +58,11 @@ export default function ChangePasswordScreen({ navigation }) {
           keyboardShouldPersistTaps="handled"
         >
           <Text style={styles.intro}>
-            Escribe tu contrasena actual y elige una nueva de al menos {MIN_LENGTH} caracteres.
+            Escribe tu contraseña actual y elige una nueva de al menos {MIN_LENGTH} caracteres.
           </Text>
 
           <TextField
-            label="Contrasena actual"
+            label="Contraseña actual"
             secureTextEntry
             autoComplete="current-password"
             textContentType="password"
@@ -74,7 +74,7 @@ export default function ChangePasswordScreen({ navigation }) {
 
           <TextField
             ref={nextRef}
-            label="Nueva contrasena"
+            label="Nueva contraseña"
             secureTextEntry
             autoComplete="new-password"
             textContentType="newPassword"
@@ -97,7 +97,7 @@ export default function ChangePasswordScreen({ navigation }) {
           />
 
           <Button
-            label={loading ? 'Guardando' : 'Cambiar contrasena'}
+            label={loading ? 'Guardando' : 'Cambiar contraseña'}
             variant="submit"
             loading={loading}
             onPress={handleSave}

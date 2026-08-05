@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import {
-  View, Text, TouchableOpacity, Alert, StyleSheet,
+  View, Text, TouchableOpacity, Alert, StyleSheet, Platform,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { colors, fonts } from '../theme/colors';
@@ -13,6 +13,10 @@ import ListItem from '../components/ListItem';
 import TextField from '../components/TextField';
 import Button from '../components/Button';
 import EmptyState from '../components/EmptyState';
+import ActionSheet from '../components/ActionSheet';
+
+const notify = (title, msg) =>
+  Platform.OS === 'web' ? window.alert(`${title}\n\n${msg || ''}`) : Alert.alert(title, msg);
 
 const PAYMENT_TONE = { PAID: 'green', PARTIAL: 'gold', PENDING: 'danger' };
 
@@ -20,18 +24,25 @@ export default function ManageEnrolledScreen({ route, navigation }) {
   const { id } = route.params;
   const [tournament, setTournament] = useState(null);
   const [teams, setTeams] = useState([]);
+  const [allTeams, setAllTeams] = useState([]);
+  const [picking, setPicking] = useState(false);
   const [editing, setEditing] = useState(null);
   const [amount, setAmount] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const [t, enrolled] = await Promise.all([
+      const [t, all] = await Promise.all([
         api(`/api/tournaments/${id}`),
-        api(`/api/tournaments/${id}/teams`),
+        api('/api/teams').catch(() => []),
       ]);
       setTournament(t);
-      setTeams(enrolled);
+      // tournament.enrollments trae la forma { id, team:{...}, amountPaid,
+      // paymentStatus } — la misma que renderiza el detalle. El endpoint
+      // /teams devuelve equipos planos (sin .team) y rompia el render.
+      const list = Array.isArray(t?.enrollments) ? t.enrollments : [];
+      setTeams(list);
+      setAllTeams(Array.isArray(all) ? all : []);
     } catch (err) {
       Alert.alert('Error', err.message);
     }
@@ -46,6 +57,10 @@ export default function ManageEnrolledScreen({ route, navigation }) {
   }
 
   function confirm(title, message, onConfirm) {
+    if (Platform.OS === 'web') {
+      if (window.confirm(`${title}\n\n${message}`)) onConfirm();
+      return;
+    }
     Alert.alert(title, message, [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Continuar', onPress: onConfirm },
@@ -55,10 +70,10 @@ export default function ManageEnrolledScreen({ route, navigation }) {
   async function run(path, okMessage) {
     try {
       await api(path, { method: 'POST' });
-      Alert.alert('Listo', okMessage);
+      notify('Listo', okMessage);
       load();
     } catch (err) {
-      Alert.alert('Error', err.message);
+      notify('Error', err.message);
     }
   }
 
@@ -81,6 +96,19 @@ export default function ManageEnrolledScreen({ route, navigation }) {
     }
   }
 
+  async function addTeam(teamId) {
+    setPicking(false);
+    try {
+      await api(`/api/tournaments/${id}/enroll`, {
+        method: 'POST',
+        body: JSON.stringify({ teamId }),
+      });
+      load();
+    } catch (err) {
+      notify('Error', err.message);
+    }
+  }
+
   function removeTeam(enrollmentId, teamName) {
     Alert.alert('Quitar franquicia', `Sacar a ${teamName} de la liga?`, [
       { text: 'Cancelar', style: 'cancel' },
@@ -100,6 +128,9 @@ export default function ManageEnrolledScreen({ route, navigation }) {
   }
 
   const fee = tournament?.inscriptionFee ?? 0;
+  const enrolledIds = new Set(teams.map((e) => e.team?.id ?? e.teamId));
+  const available = allTeams.filter((t) => !enrolledIds.has(t.id));
+  const full = tournament && teams.length >= tournament.maxTeams;
 
   return (
     <Screen onRefresh={onRefresh} refreshing={refreshing}>
@@ -112,15 +143,9 @@ export default function ManageEnrolledScreen({ route, navigation }) {
       )}
 
       <Button
-        label="Generar calendario"
+        label="Calendario de juegos"
         variant="submit"
-        onPress={() =>
-          confirm(
-            'Generar calendario',
-            'Se creara el rol todos-contra-todos.',
-            () => run(`/api/tournaments/${id}/schedule`, 'Calendario generado.')
-          )
-        }
+        onPress={() => navigation.navigate('Schedule', { id })}
       />
       <Button
         label="Generar playoffs"
@@ -135,26 +160,36 @@ export default function ManageEnrolledScreen({ route, navigation }) {
         }
       />
 
+      <Button
+        label={full ? 'Liga llena' : 'Agregar franquicia'}
+        variant="outline"
+        tone="cyan"
+        disabled={full || available.length === 0}
+        onPress={() => setPicking(true)}
+      />
+
       <Text style={globalStyles.sectionTitle}>Franquicias ({teams.length})</Text>
 
       {teams.length === 0 ? (
         <EmptyState icon="shield-outline" message="Nadie se ha inscrito todavia" />
       ) : (
-        teams.map((e, i) => (
+        teams.map((e, i) => {
+          const team = e.team ?? {};
+          return (
           <View key={e.id} style={[styles.row, i === teams.length - 1 && styles.rowLast]}>
             <ListItem
-              title={e.team.name}
-              subtitle={`Cap. ${e.team.captain?.firstName ?? ''} ${e.team.captain?.lastName ?? ''}`.trim()}
-              uri={e.team.logoUrl}
-              avatarName={e.team.name}
+              title={team.name ?? 'Franquicia'}
+              subtitle={`Cap. ${team.captain?.firstName ?? ''} ${team.captain?.lastName ?? ''}`.trim()}
+              uri={team.logoUrl}
+              avatarName={team.name ?? '?'}
               last
-              onPress={() => navigation.navigate('TeamProfile', { id: e.team.id })}
+              onPress={() => team.id && navigation.navigate('TeamProfile', { id: team.id })}
               trailing={
                 <TouchableOpacity
-                  onPress={() => removeTeam(e.id, e.team.name)}
+                  onPress={() => removeTeam(e.id, team.name ?? 'la franquicia')}
                   hitSlop={16}
                   accessibilityRole="button"
-                  accessibilityLabel={`Quitar a ${e.team.name}`}
+                  accessibilityLabel={`Quitar a ${team.name ?? 'franquicia'}`}
                 >
                   <Ionicons name="close" size={20} color={colors.textDim} />
                 </TouchableOpacity>
@@ -196,14 +231,24 @@ export default function ManageEnrolledScreen({ route, navigation }) {
                   Pagado ${e.amountPaid ?? 0}{fee > 0 ? ` de $${fee}` : ''}
                 </Text>
                 <Badge
-                  label={e.paymentStatus}
+                  label={e.paymentStatus ?? 'PENDING'}
                   tone={PAYMENT_TONE[e.paymentStatus] || 'ended'}
                 />
               </TouchableOpacity>
             )}
           </View>
-        ))
+          );
+        })
       )}
+
+      <ActionSheet
+        visible={picking}
+        title="Agregar franquicia"
+        subtitle={`${available.length} disponibles`}
+        actions={available.map((t) => ({ key: t.id, label: t.name, icon: 'shield-outline' }))}
+        onSelect={addTeam}
+        onClose={() => setPicking(false)}
+      />
     </Screen>
   );
 }

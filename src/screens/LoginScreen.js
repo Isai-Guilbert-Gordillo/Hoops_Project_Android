@@ -17,7 +17,7 @@ export default function LoginScreen({ navigation }) {
 
   async function handleLogin() {
     if (!email.trim() || !password) {
-      Alert.alert('Faltan datos', 'Completa correo y contrasena.');
+      Alert.alert('Faltan datos', 'Completa correo y contraseña.');
       return;
     }
     setLoading(true);
@@ -58,7 +58,7 @@ export default function LoginScreen({ navigation }) {
 
           <TextField
             ref={passwordRef}
-            label="Contrasena"
+            label="Contraseña"
             secureTextEntry
             autoComplete="current-password"
             textContentType="password"

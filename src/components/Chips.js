@@ -6,8 +6,13 @@ import { colors, fonts } from '../theme/colors';
  * Filter chips de Material 3: sin relleno cuando estan inactivos (solo
  * contorno), y con relleno tonal de la marca + palomita al seleccionar.
  * El area tactil llega a 48dp con hitSlop sin engordar el chip.
+ *
+ * Si `value` es un array el chip pasa a seleccion multiple y `onChange`
+ * recibe el array ya alternado.
  */
 export default function Chips({ options, value, onChange, style, showCheck = true }) {
+  const multi = Array.isArray(value);
+
   return (
     <ScrollView
       horizontal
@@ -16,11 +21,17 @@ export default function Chips({ options, value, onChange, style, showCheck = tru
       style={[styles.row, style]}
     >
       {options.map((opt) => {
-        const active = opt.key === value;
+        const active = multi ? value.includes(opt.key) : opt.key === value;
         return (
           <Pressable
             key={opt.key}
-            onPress={() => onChange(opt.key)}
+            onPress={() =>
+              onChange(
+                multi
+                  ? (active ? value.filter((v) => v !== opt.key) : [...value, opt.key])
+                  : opt.key
+              )
+            }
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             android_ripple={{ color: 'rgba(255, 106, 0, 0.18)' }}

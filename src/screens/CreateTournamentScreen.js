@@ -1,27 +1,48 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
-  Text, ScrollView, KeyboardAvoidingView, Platform, Alert,
+  Text, ScrollView, KeyboardAvoidingView, Platform, Alert, StyleSheet,
 } from 'react-native';
+
+const notify = (title, msg, buttons) => {
+  if (Platform.OS === 'web') {
+    window.alert(`${title}\n\n${msg || ''}`);
+    buttons?.find((b) => b.onPress)?.onPress?.();
+    return;
+  }
+  Alert.alert(title, msg, buttons);
+};
 import { globalStyles } from '../theme/styles';
+import { colors, fonts } from '../theme/colors';
 import { api } from '../api/client';
 import ScreenBg from '../components/ScreenBg';
 import TextField from '../components/TextField';
 import Button from '../components/Button';
+import Chips from '../components/Chips';
+import DatePickerField from '../components/DatePickerField';
+
+const FORMAT_OPTIONS = [
+  { key: '3x3', label: '3x3' },
+  { key: '4x4', label: '4x4' },
+  { key: '5x5', label: '5x5' },
+];
 
 export default function CreateTournamentScreen({ navigation }) {
   const [name, setName] = useState('');
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState('5x5');
   const [venue, setVenue] = useState('');
   const [maxTeams, setMaxTeams] = useState('8');
   const [startDate, setStartDate] = useState('');
   const [fee, setFee] = useState('0');
   const [loading, setLoading] = useState(false);
+  const submitting = useRef(false);
 
   async function handleCreate() {
+    if (submitting.current) return; // el estado `loading` es async; el ref bloquea el doble-clic ya
     if (!name.trim() || !category.trim() || !venue.trim()) {
-      Alert.alert('Faltan datos', 'Nombre, formato y sede son obligatorios.');
+      notify('Faltan datos', 'Nombre, formato y sede son obligatorios.');
       return;
     }
+    submitting.current = true;
     setLoading(true);
     try {
       const body = {
@@ -35,12 +56,13 @@ export default function CreateTournamentScreen({ navigation }) {
       if (parsedFee > 0) body.inscriptionFee = parsedFee;
 
       await api('/api/tournaments', { method: 'POST', body: JSON.stringify(body) });
-      Alert.alert('Liga creada', 'Ya puedes inscribir franquicias.', [
+      notify('Liga creada', 'Ya puedes inscribir franquicias.', [
         { text: 'Listo', onPress: () => navigation.goBack() },
       ]);
     } catch (err) {
-      Alert.alert('Error', err.message);
+      notify('Error', err.message);
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   }
@@ -65,11 +87,11 @@ export default function CreateTournamentScreen({ navigation }) {
             onChangeText={setName}
           />
 
-          <TextField
-            label="Formato"
-            placeholder="5x5"
+          <Text style={styles.fieldLabel}>Formato</Text>
+          <Chips
+            options={FORMAT_OPTIONS}
             value={category}
-            onChangeText={setCategory}
+            onChange={setCategory}
           />
 
           <TextField
@@ -89,11 +111,11 @@ export default function CreateTournamentScreen({ navigation }) {
             onChangeText={setMaxTeams}
           />
 
-          <TextField
-            label="Fecha de inicio (AAAA-MM-DD)"
-            placeholder="2026-09-01"
+          <DatePickerField
+            label="Fecha de inicio"
+            placeholder="Selecciona fecha"
             value={startDate}
-            onChangeText={setStartDate}
+            onChange={setStartDate}
           />
 
           <TextField
@@ -116,3 +138,13 @@ export default function CreateTournamentScreen({ navigation }) {
     </ScreenBg>
   );
 }
+
+const styles = StyleSheet.create({
+  fieldLabel: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 12,
+    color: colors.textMuted,
+    marginBottom: 8,
+    paddingHorizontal: 2,
+  },
+});

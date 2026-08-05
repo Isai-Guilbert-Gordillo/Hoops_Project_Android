@@ -1,6 +1,10 @@
-import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
+import {
+  View, Text, Pressable, StyleSheet, Animated, Easing, ActivityIndicator,
+} from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts } from '../theme/colors';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -8,13 +12,12 @@ import Screen from '../components/Screen';
 import Badge from '../components/Badge';
 import Avatar from '../components/Avatar';
 import EmptyState from '../components/EmptyState';
-import ListItem from '../components/ListItem';
 import SectionHeader from '../components/SectionHeader';
 import Fab from '../components/Fab';
 
 const STATUS = {
   open: { tone: 'open', label: 'Inscripciones' },
-  live: { tone: 'live', label: 'En curso' },
+  live: { tone: 'green', label: 'En curso' },
   ended: { tone: 'ended', label: 'Finalizado' },
 };
 
@@ -27,6 +30,7 @@ export default function HomeScreen({ navigation }) {
   const canCreate = user && (user.role === 'ORGANIZER' || user.role === 'ADMIN');
   const [tournaments, setTournaments] = useState([]);
   const [leaders, setLeaders] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -41,7 +45,9 @@ export default function HomeScreen({ navigation }) {
           .slice(0, 4)
       );
       setLeaders(l);
-    } catch {}
+    } catch {} finally {
+      setLoading(false);
+    }
   }, []);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
@@ -67,32 +73,58 @@ export default function HomeScreen({ navigation }) {
         />
       }
     >
-      {/* Inicio de app: el contexto del usuario, no un argumento de venta. */}
-      <Text style={styles.greeting}>
-        Hola, <Text style={styles.greetingName}>{user?.firstName}</Text>
-      </Text>
+      {/* Portada: quien eres y a donde vas, no un argumento de venta. */}
+      <View style={styles.header}>
+        <View style={styles.headerText}>
+          <Text style={styles.greeting}>
+            Hola, <Text style={styles.greetingName}>{user?.firstName}</Text>
+          </Text>
+          <Text style={styles.tagline}>Listo para dominar la cancha 🏀</Text>
+        </View>
+
+        <Pressable
+          onPress={() => navigation.navigate('ProfileTab')}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel="Mi perfil"
+          style={styles.avatarRing}
+        >
+          <Avatar name={user?.firstName} size={46} />
+        </Pressable>
+      </View>
 
       <SectionHeader
         title="Ligas destacadas"
+        icon="star"
         actionLabel="Ver todas"
         onAction={() => navigation.navigate('LeaguesTab')}
       />
 
-      {tournaments.length === 0 ? (
+      {loading ? (
+        <ActivityIndicator color={colors.orange} style={styles.loader} />
+      ) : tournaments.length === 0 ? (
         <EmptyState icon="trophy-outline" message="Todavia no hay ligas publicadas" />
       ) : (
         tournaments.map((t, i) => {
           const s = STATUS[t.status] || STATUS.ended;
           return (
-            <ListItem
-              key={t.id}
-              title={t.name}
-              subtitle={`${t.category} · ${t.venue} · ${t.enrolledTeams ?? 0}/${t.maxTeams}`}
-              avatarName={t.name}
-              last={i === tournaments.length - 1}
-              trailing={<Badge label={s.label} tone={s.tone} dot={t.status === 'live'} />}
-              onPress={() => navigation.navigate('TournamentDetail', { id: t.id })}
-            />
+            <Rise key={t.id} index={i}>
+              <AccentCard
+                onPress={() => navigation.navigate('TournamentDetail', { id: t.id })}
+              >
+                <Avatar name={t.name} size={48} />
+
+                <View style={styles.cardBody}>
+                  <Text style={styles.cardTitle} numberOfLines={1}>{t.name}</Text>
+                  <Text style={styles.cardMeta} numberOfLines={1}>
+                    {t.category} · {t.venue} · {t.enrolledTeams ?? 0}/{t.maxTeams}
+                  </Text>
+                </View>
+
+                <Badge label={s.label} tone={s.tone} dot={t.status === 'live'} pill />
+                <Ionicons name="chevron-forward" size={16} color={colors.textDim} />
+              </AccentCard>
+            </Rise>
           );
         })
       )}
@@ -101,62 +133,177 @@ export default function HomeScreen({ navigation }) {
         <>
           <SectionHeader
             title="Lideres de puntos"
+            icon="podium"
             actionLabel="Ver tabla"
             onAction={() => navigation.navigate('Stats')}
           />
-          {topScorers.map((p, i) => (
-            <ListItem
-              key={p.id}
-              title={p.name}
-              subtitle={p.teamName}
-              last={i === topScorers.length - 1}
-              leading={
-                <View style={styles.rankWrap}>
-                  <Text style={[styles.rank, i === 0 && { color: colors.gold }]}>
-                    {i + 1}
-                  </Text>
-                  <Avatar name={p.teamName} size={40} />
-                </View>
-              }
-              trailing={
-                <Text style={[styles.ppg, i === 0 && { color: colors.gold }]}>
-                  {p.ppg}
-                </Text>
-              }
-              onPress={() => navigation.navigate('PlayerProfile', { id: p.id })}
-            />
-          ))}
+
+          {topScorers.map((p, i) => {
+            const tone = i === 0 ? colors.orange : colors.cyan;
+            return (
+              <Rise key={p.id} index={i}>
+                <AccentCard
+                  tint={i === 0 ? [colors.orange, colors.pink] : [colors.purple, colors.cyan]}
+                  onPress={() => navigation.navigate('PlayerProfile', { id: p.id })}
+                >
+                  <Text style={styles.rank}>{i + 1}</Text>
+                  <Avatar name={p.teamName} size={44} />
+
+                  <View style={styles.cardBody}>
+                    <Text style={styles.cardTitle} numberOfLines={1}>{p.name}</Text>
+                    <Text style={styles.cardMeta} numberOfLines={1}>{p.teamName}</Text>
+                  </View>
+
+                  <View style={styles.ppgBox}>
+                    <Text style={[styles.ppg, { color: tone }]}>{p.ppg}</Text>
+                    <Text style={styles.ppgLabel}>PPG</Text>
+                  </View>
+                </AccentCard>
+              </Rise>
+            );
+          })}
         </>
       )}
     </Screen>
   );
 }
 
+/**
+ * Tarjeta con filo de color a la izquierda: separa una fila de otra sin una
+ * reja de divisores, y el degradado es el mismo de los avatares y el FAB, asi
+ * que la pantalla se lee como una sola familia.
+ */
+function AccentCard({ children, onPress, tint = [colors.orange, colors.pink] }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      android_ripple={{ color: 'rgba(255,106,0,0.12)' }}
+      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+    >
+      <LinearGradient
+        colors={tint}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={styles.accent}
+      />
+      {children}
+    </Pressable>
+  );
+}
+
+/** Entrada unica al llegar los datos: escalonada por fila, nunca al reenfocar. */
+function Rise({ children, index = 0 }) {
+  const t = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(t, {
+      toValue: 1,
+      duration: 360,
+      delay: Math.min(index, 5) * 55,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [t, index]);
+
+  return (
+    <Animated.View
+      style={{
+        opacity: t,
+        transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }],
+      }}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
-  greeting: {
-    fontFamily: fonts.body,
-    fontSize: 20,
-    color: colors.textMuted,
-    marginBottom: 2,
-  },
-  greetingName: {
-    fontFamily: fonts.bodyBold,
-    color: colors.textMain,
-  },
-  rankWrap: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 14,
+    marginBottom: 4,
   },
-  rank: {
-    fontFamily: fonts.arcade,
-    fontSize: 11,
-    color: colors.orange,
-    width: 16,
+  headerText: { flex: 1, gap: 4 },
+  greeting: {
+    fontFamily: fonts.body,
+    fontSize: 28,
+    lineHeight: 34,
+    color: colors.textMain,
   },
-  ppg: {
-    fontFamily: fonts.arcade,
+  // El nombre destaca por peso y color, no por un degradado sobre el texto.
+  greetingName: {
+    fontFamily: fonts.bodyBold,
+    color: colors.pink,
+  },
+  tagline: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.textMuted,
+  },
+  avatarRing: {
+    padding: 3,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: colors.orange,
+  },
+
+  loader: { marginVertical: 28 },
+
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.cardBg,
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingLeft: 20,
+    paddingRight: 14,
+    marginTop: 10,
+    overflow: 'hidden',
+    // Elevacion Material: desplazamiento + difuminado, no un halo plano.
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+  },
+  cardPressed: { backgroundColor: colors.cardBg2 },
+  accent: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 5,
+  },
+  cardBody: { flex: 1, gap: 3 },
+  cardTitle: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 16,
+    color: colors.textMain,
+  },
+  cardMeta: {
+    fontFamily: fonts.body,
     fontSize: 13,
-    color: colors.cyan,
+    color: colors.textMuted,
+  },
+
+  rank: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 18,
+    color: colors.orange,
+    width: 14,
+    textAlign: 'center',
+  },
+  ppgBox: { alignItems: 'flex-end' },
+  ppg: { fontFamily: fonts.arcade, fontSize: 16 },
+  ppgLabel: {
+    // textDim se queda en 3.86:1 sobre la tarjeta: no llega al minimo de
+    // texto pequeno. La jerarquia la marca el tamano, no un gris mas apagado.
+    fontFamily: fonts.bodySemi,
+    fontSize: 10,
+    color: colors.textMuted,
+    letterSpacing: 1,
+    marginTop: 4,
   },
 });
