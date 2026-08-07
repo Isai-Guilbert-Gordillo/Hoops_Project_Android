@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, TextInput, Text, StyleSheet } from 'react-native';
+import { View, TextInput, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts } from '../theme/colors';
 
 /**
@@ -9,7 +10,7 @@ import { colors, fonts } from '../theme/colors';
 export default function SearchInput({ value, onChangeText, placeholder }) {
   return (
     <View style={styles.wrap}>
-      <Text style={styles.icon}>🔍</Text>
+      <Ionicons name="search" size={17} color={colors.textDim} style={styles.icon} />
       <TextInput
         style={styles.input}
         placeholder={placeholder}
@@ -36,9 +37,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   icon: {
-    fontSize: 14,
     marginRight: 9,
-    opacity: 0.7,
   },
   input: {
     flex: 1,

@@ -14,7 +14,8 @@ export default function Screen({ children, onRefresh, refreshing = false, conten
       <ScrollView
         contentContainerStyle={[
           globalStyles.scrollContent,
-          // el ultimo elemento no debe quedar bajo el FAB (56dp + margen + inset)
+          // el contenido debe librar la barra flotante (y el FAB si lo hay)
+          { paddingBottom: 40 + bottomInset },
           fab && { paddingBottom: 96 + bottomInset },
           contentStyle,
         ]}

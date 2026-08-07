@@ -28,7 +28,7 @@ export default function CreateTeamScreen({ navigation }) {
 
   async function handleCreate() {
     if (!name.trim()) {
-      Alert.alert('Falta el nombre', 'Escribe como se llama tu franquicia.');
+      Alert.alert('Falta el nombre', 'Escribe como se llama tu equipo.');
       return;
     }
     setLoading(true);
@@ -44,7 +44,7 @@ export default function CreateTeamScreen({ navigation }) {
         });
       }
       await apiUpload('/api/teams', form);
-      Alert.alert('Franquicia creada', 'Ya puedes agregar jugadores.', [
+      Alert.alert('Equipo creado', 'Ya puedes agregar jugadores.', [
         { text: 'Listo', onPress: () => navigation.goBack() },
       ]);
     } catch (err) {
@@ -82,7 +82,7 @@ export default function CreateTeamScreen({ navigation }) {
           />
 
           <Button
-            label={loading ? 'Creando' : 'Crear franquicia'}
+            label={loading ? 'Creando' : 'Crear equipo'}
             variant="submit"
             loading={loading}
             onPress={handleCreate}

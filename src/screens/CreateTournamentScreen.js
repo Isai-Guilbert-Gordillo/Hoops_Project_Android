@@ -56,7 +56,7 @@ export default function CreateTournamentScreen({ navigation }) {
       if (parsedFee > 0) body.inscriptionFee = parsedFee;
 
       await api('/api/tournaments', { method: 'POST', body: JSON.stringify(body) });
-      notify('Liga creada', 'Ya puedes inscribir franquicias.', [
+      notify('Liga creada', 'Ya puedes inscribir equipos.', [
         { text: 'Listo', onPress: () => navigation.goBack() },
       ]);
     } catch (err) {

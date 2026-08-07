@@ -21,7 +21,7 @@ export const colors = {
 
   bgDark: '#0a0714',
   bgDarker: '#050309',
-  cardBg: '#150f24',
+  cardBg: '#4d1f53',
   cardBg2: '#1b1330',
   borderSoft: 'rgba(255, 255, 255, 0.1)',
 

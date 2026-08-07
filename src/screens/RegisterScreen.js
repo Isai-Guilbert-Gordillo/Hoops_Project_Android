@@ -1,26 +1,24 @@
 import React, { useState, useRef } from 'react';
 import {
-  Text, ScrollView, KeyboardAvoidingView, Platform, StyleSheet, Alert,
+  View, Text, ScrollView, KeyboardAvoidingView, Platform, StyleSheet, Alert,
 } from 'react-native';
 import { colors, fonts } from '../theme/colors';
-import { useAuth } from '../context/AuthContext';
 import { MIN_PASSWORD_LENGTH } from '../constants';
 import ScreenBg from '../components/ScreenBg';
 import TextField from '../components/TextField';
 import Button from '../components/Button';
+import GoogleAuthButton from '../components/GoogleAuthButton';
 
 export default function RegisterScreen({ navigation }) {
-  const { register } = useAuth();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
   const lastNameRef = useRef(null);
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
 
-  async function handleRegister() {
+  function handleRegister() {
     if (!firstName.trim() || !lastName.trim() || !email.trim() || !password) {
       Alert.alert('Faltan datos', 'Completa todos los campos.');
       return;
@@ -29,19 +27,15 @@ export default function RegisterScreen({ navigation }) {
       Alert.alert('Contraseña corta', `Usa al menos ${MIN_PASSWORD_LENGTH} caracteres.`);
       return;
     }
-    setLoading(true);
-    try {
-      await register({
+    // La cuenta se crea al final del onboarding (tras elegir el rol).
+    navigation.navigate('Onboarding', {
+      fields: {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         email: email.trim().toLowerCase(),
         password,
-      });
-    } catch (err) {
-      Alert.alert('Error', err.message);
-    } finally {
-      setLoading(false);
-    }
+      },
+    });
   }
 
   return (
@@ -56,7 +50,7 @@ export default function RegisterScreen({ navigation }) {
         >
           <Text style={styles.title}>Crear cuenta</Text>
           <Text style={styles.subtitle}>
-            Con una cuenta puedes inscribir franquicias y seguir tus estadisticas.
+            Con una cuenta puedes inscribir equipos y seguir tus estadisticas.
           </Text>
 
           <TextField
@@ -110,9 +104,8 @@ export default function RegisterScreen({ navigation }) {
           />
 
           <Button
-            label={loading ? 'Creando' : 'Registrarse'}
+            label="Continuar"
             variant="submit"
-            loading={loading}
             onPress={handleRegister}
             style={styles.submit}
           />
@@ -122,6 +115,14 @@ export default function RegisterScreen({ navigation }) {
             tone="textMuted"
             onPress={() => navigation.goBack()}
           />
+
+          <View style={styles.divider}>
+            <View style={styles.line} />
+            <Text style={styles.dividerText}>o</Text>
+            <View style={styles.line} />
+          </View>
+
+          <GoogleAuthButton />
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenBg>
@@ -151,5 +152,22 @@ const styles = StyleSheet.create({
   },
   submit: {
     marginTop: 14,
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginVertical: 10,
+  },
+  line: {
+    flex: 1,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.borderSoft,
+  },
+  dividerText: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 12,
+    color: colors.textDim,
+    textTransform: 'uppercase',
   },
 });

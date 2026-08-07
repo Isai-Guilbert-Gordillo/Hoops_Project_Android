@@ -5,7 +5,7 @@ import { colors, fonts } from '../theme/colors';
 
 /**
  * Circulo con degradado naranja->rosa y la inicial, igual que las fichas de
- * franquicia y las tablas de lideres en la web. Si hay imagen, la usa.
+ * equipo y las tablas de lideres en la web. Si hay imagen, la usa.
  */
 export default function Avatar({ name, uri, size = 44, style }) {
   const radius = { width: size, height: size, borderRadius: size / 2 };

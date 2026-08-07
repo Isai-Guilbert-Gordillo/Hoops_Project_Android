@@ -271,7 +271,7 @@ export default function ScoreboardScreen({ route, navigation }) {
       <Chips options={sides} value={side} onChange={setSide} showCheck={false} />
 
       {players.length === 0 ? (
-        <Text style={styles.empty}>Esta franquicia no tiene jugadores en el roster.</Text>
+        <Text style={styles.empty}>Esta equipo no tiene jugadores en el roster.</Text>
       ) : (
         players.map((p, i) => {
           const st = stats[p.id] || { points: 0, rebounds: 0, assists: 0 };

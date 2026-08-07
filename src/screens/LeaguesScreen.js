@@ -3,18 +3,11 @@ import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import Screen from '../components/Screen';
-import Badge from '../components/Badge';
 import Chips from '../components/Chips';
 import SearchInput from '../components/SearchInput';
 import EmptyState from '../components/EmptyState';
-import ListItem from '../components/ListItem';
+import LeagueCard from '../components/LeagueCard';
 import Fab from '../components/Fab';
-
-const STATUS = {
-  open: { tone: 'open', label: 'Inscripciones' },
-  live: { tone: 'live', label: 'En curso' },
-  ended: { tone: 'ended', label: 'Finalizado' },
-};
 
 export default function LeaguesScreen({ navigation }) {
   const { user } = useAuth();
@@ -79,20 +72,17 @@ export default function LeaguesScreen({ navigation }) {
       {filtered.length === 0 ? (
         <EmptyState icon="trophy-outline" message="No se encontraron ligas" />
       ) : (
-        filtered.map((t, i) => {
-          const s = STATUS[t.status] || STATUS.ended;
-          return (
-            <ListItem
-              key={t.id}
-              title={t.name}
-              subtitle={`${t.category} · ${t.venue} · ${t.enrolledTeams ?? 0}/${t.maxTeams}`}
-              avatarName={t.name}
-              last={i === filtered.length - 1}
-              trailing={<Badge label={s.label} tone={s.tone} dot={t.status === 'live'} />}
-              onPress={() => navigation.navigate('TournamentDetail', { id: t.id })}
-            />
-          );
-        })
+        filtered.map((t, i) => (
+          <LeagueCard
+            key={t.id}
+            tournament={t}
+            canManage={!!user && (t.organizerId === user.id || user.role === 'ADMIN')}
+            last={i === filtered.length - 1}
+            onOpen={() => navigation.navigate('TournamentDetail', { id: t.id })}
+            onManage={() => navigation.navigate('ManageEnrolled', { id: t.id })}
+            onDeleted={load}
+          />
+        ))
       )}
     </Screen>
   );

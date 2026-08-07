@@ -16,7 +16,7 @@ import StatsRow from '../components/StatsRow';
 import EmptyState from '../components/EmptyState';
 
 const TABS = [
-  { key: 'franquicias', label: 'Franquicias' },
+  { key: 'equipos', label: 'equipos' },
   { key: 'calendario', label: 'Calendario' },
   { key: 'posiciones', label: 'Posiciones' },
   { key: 'playoffs', label: 'Playoffs' },
@@ -29,7 +29,7 @@ export default function TournamentDetailScreen({ route, navigation }) {
   const { user } = useAuth();
   const [tournament, setTournament] = useState(null);
   const [standings, setStandings] = useState([]);
-  const [tab, setTab] = useState('franquicias');
+  const [tab, setTab] = useState('equipos');
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
@@ -62,7 +62,7 @@ export default function TournamentDetailScreen({ route, navigation }) {
     try {
       const myTeams = await api('/api/users/me/teams');
       if (myTeams.length === 0) {
-        Alert.alert('Sin franquicia', 'Primero crea un equipo para poder inscribirlo.');
+        Alert.alert('Sin equipo', 'Primero crea un equipo para poder inscribirlo.');
         return;
       }
       if (myTeams.length === 1) {
@@ -75,7 +75,7 @@ export default function TournamentDetailScreen({ route, navigation }) {
         return;
       }
       Alert.alert(
-        'Elige franquicia',
+        'Elige equipo',
         'Selecciona cual quieres inscribir.',
         [
           ...myTeams.slice(0, 3).map((t) => ({
@@ -149,7 +149,7 @@ export default function TournamentDetailScreen({ route, navigation }) {
           { value: tournament.category, label: 'Formato', tone: 'orange' },
           {
             value: `${tournament.enrollments?.length ?? 0}/${tournament.maxTeams}`,
-            label: 'Franquicias',
+            label: 'equipos',
             tone: 'cyan',
           },
           { value: matches.length, label: 'Partidos', tone: 'pink' },
@@ -169,7 +169,7 @@ export default function TournamentDetailScreen({ route, navigation }) {
       </View>
 
       {user && !isOwner && (
-        <Button label="Inscribir mi franquicia" variant="submit" onPress={handleEnroll} />
+        <Button label="Inscribir mi equipo" variant="submit" onPress={handleEnroll} />
       )}
       {isOwner && (
         <Button
@@ -190,9 +190,9 @@ export default function TournamentDetailScreen({ route, navigation }) {
 
       <Chips options={TABS} value={tab} onChange={setTab} showCheck={false} style={{ marginTop: 18 }} />
 
-      {tab === 'franquicias' && (
+      {tab === 'equipos' && (
         (tournament.enrollments || []).length === 0 ? (
-          <EmptyState icon="shield-outline" message="Aun no hay franquicias inscritas" />
+          <EmptyState icon="shield-outline" message="Aun no hay equipos inscritas" />
         ) : (
           (tournament.enrollments || []).map((e, i) => (
             <ListItem

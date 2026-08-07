@@ -59,14 +59,14 @@ export default function ProfileScreen({ navigation }) {
 
       <StatsRow
         items={[
-          { value: teams.length, label: 'Franquicias', tone: 'orange' },
+          { value: teams.length, label: 'Equipos', tone: 'orange' },
           { value: leagues.length, label: 'Ligas creadas', tone: 'cyan' },
         ]}
       />
 
-      <Text style={globalStyles.sectionTitle}>Mis franquicias</Text>
+      <Text style={globalStyles.sectionTitle}>Mis equipos</Text>
       {teams.length === 0 ? (
-        <EmptyState icon="shield-outline" message="Todavia no tienes franquicias" />
+        <EmptyState icon="shield-outline" message="Todavia no tienes equipos" />
       ) : (
         teams.map((t, i) => (
           <ListItem

@@ -14,11 +14,11 @@ const ROLE_LABEL = {
   ORGANIZER: 'Organizador',
   ADMIN: 'Administrador',
 };
-const ROLE_TONE = { PLAYER: 'ended', ORGANIZER: 'open', ADMIN: 'pink' };
+const ROLE_TONE = { PLAYER: 'ended', ORGANIZER: 'open', ADMIN: '#1485ff' };
 
 // Fila de ajustes tipo Android: plana, con divisor, sin tarjeta por elemento.
 function MenuRow({ icon, iconColor, label, onPress, danger, last }) {
-  const tint = danger ? colors.danger : iconColor || colors.orange;
+  const tint = danger ? colors.danger : iconColor || "#fc7324";
   return (
     <ListItem
       title={label}
@@ -26,7 +26,7 @@ function MenuRow({ icon, iconColor, label, onPress, danger, last }) {
       last={last}
       onPress={onPress}
       leading={
-        <View style={[styles.menuIcon, { backgroundColor: `${tint}1F` }]}>
+        <View style={styles.menuIcon}>
           <Ionicons name={icon} color={tint} size={19} />
         </View>
       }
@@ -61,8 +61,8 @@ export default function AccountScreen({ navigation }) {
       {/* Seccion: Mi perfil */}
       <Text style={globalStyles.sectionTitle}>Mi perfil</Text>
       <MenuRow
-        icon="person-outline"
-        label="Ver mi perfil completo"
+        icon="person-circle-outline"
+        label="Perfil"
         last
         onPress={() => navigation.navigate('ProfileTab')}
       />
@@ -82,7 +82,7 @@ export default function AccountScreen({ navigation }) {
           <Text style={globalStyles.sectionTitle}>Administracion</Text>
           <MenuRow
             icon="stats-chart-outline"
-            iconColor={colors.pink}
+            iconColor="#ce530c"
             label="Panel de administracion"
             last
             onPress={() => navigation.navigate('Admin')}

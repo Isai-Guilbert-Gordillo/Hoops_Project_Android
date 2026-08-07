@@ -13,6 +13,7 @@ import Badge from '../components/Badge';
 import Avatar from '../components/Avatar';
 import EmptyState from '../components/EmptyState';
 import SectionHeader from '../components/SectionHeader';
+import LeagueMenu from '../components/LeagueMenu';
 import Fab from '../components/Fab';
 
 const STATUS = {
@@ -66,7 +67,7 @@ export default function HomeScreen({ navigation }) {
       refreshing={refreshing}
       fab={
         <Fab
-          accessibilityLabel={canCreate ? 'Nueva liga' : 'Nueva franquicia'}
+          accessibilityLabel={canCreate ? 'Nueva liga' : 'Nueva equipo'}
           onPress={() =>
             navigation.navigate(canCreate ? 'CreateTournament' : 'CreateTeam')
           }
@@ -107,6 +108,7 @@ export default function HomeScreen({ navigation }) {
       ) : (
         tournaments.map((t, i) => {
           const s = STATUS[t.status] || STATUS.ended;
+          const canManage = !!user && (t.organizerId === user.id || user.role === 'ADMIN');
           return (
             <Rise key={t.id} index={i}>
               <AccentCard
@@ -116,13 +118,30 @@ export default function HomeScreen({ navigation }) {
 
                 <View style={styles.cardBody}>
                   <Text style={styles.cardTitle} numberOfLines={1}>{t.name}</Text>
-                  <Text style={styles.cardMeta} numberOfLines={1}>
-                    {t.category} · {t.venue} · {t.enrolledTeams ?? 0}/{t.maxTeams}
-                  </Text>
+                  <View style={styles.cardMetaRow}>
+                    <Ionicons name="location-outline" size={13} color={colors.textDim} />
+                    <Text style={styles.cardMeta} numberOfLines={1}>
+                      {t.venue} · {t.category} · {t.enrolledTeams ?? 0}/{t.maxTeams}
+                    </Text>
+                  </View>
+                  <Badge
+                    label={s.label}
+                    tone={s.tone}
+                    dot={t.status === 'live'}
+                    pill
+                    style={styles.cardBadge}
+                  />
                 </View>
 
-                <Badge label={s.label} tone={s.tone} dot={t.status === 'live'} pill />
-                <Ionicons name="chevron-forward" size={16} color={colors.textDim} />
+                {canManage ? (
+                  <LeagueMenu
+                    tournament={t}
+                    onManage={() => navigation.navigate('ManageEnrolled', { id: t.id })}
+                    onDeleted={load}
+                  />
+                ) : (
+                  <Ionicons name="chevron-forward" size={16} color={colors.textDim} />
+                )}
               </AccentCard>
             </Rise>
           );
@@ -276,16 +295,25 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: 5,
   },
-  cardBody: { flex: 1, gap: 3 },
+  cardBody: { flex: 1, gap: 4 },
   cardTitle: {
     fontFamily: fonts.bodyBold,
     fontSize: 16,
     color: colors.textMain,
   },
+  cardMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
   cardMeta: {
+    flexShrink: 1,
     fontFamily: fonts.body,
     fontSize: 13,
     color: colors.textMuted,
+  },
+  cardBadge: {
+    marginTop: 4,
   },
 
   rank: {

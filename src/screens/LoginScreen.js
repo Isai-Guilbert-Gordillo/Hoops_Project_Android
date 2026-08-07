@@ -1,12 +1,13 @@
 import React, { useState, useRef } from 'react';
 import {
-  Text, ScrollView, KeyboardAvoidingView, Platform, StyleSheet, Alert,
+  View, Text, ScrollView, KeyboardAvoidingView, Platform, StyleSheet, Alert,
 } from 'react-native';
 import { colors, fonts } from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
 import ScreenBg from '../components/ScreenBg';
 import TextField from '../components/TextField';
 import Button from '../components/Button';
+import GoogleAuthButton from '../components/GoogleAuthButton';
 
 export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
@@ -81,6 +82,14 @@ export default function LoginScreen({ navigation }) {
             tone="cyan"
             onPress={() => navigation.navigate('Register')}
           />
+
+          <View style={styles.divider}>
+            <View style={styles.line} />
+            <Text style={styles.dividerText}>o</Text>
+            <View style={styles.line} />
+          </View>
+
+          <GoogleAuthButton />
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenBg>
@@ -112,5 +121,22 @@ const styles = StyleSheet.create({
   },
   submit: {
     marginTop: 14,
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginVertical: 10,
+  },
+  line: {
+    flex: 1,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.borderSoft,
+  },
+  dividerText: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 12,
+    color: colors.textDim,
+    textTransform: 'uppercase',
   },
 });

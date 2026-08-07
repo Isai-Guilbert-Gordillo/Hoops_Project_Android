@@ -110,7 +110,7 @@ export default function ManageEnrolledScreen({ route, navigation }) {
   }
 
   function removeTeam(enrollmentId, teamName) {
-    Alert.alert('Quitar franquicia', `Sacar a ${teamName} de la liga?`, [
+    Alert.alert('Quitar equipo', `Sacar a ${teamName} de la liga?`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Quitar',
@@ -161,14 +161,14 @@ export default function ManageEnrolledScreen({ route, navigation }) {
       />
 
       <Button
-        label={full ? 'Liga llena' : 'Agregar franquicia'}
+        label={full ? 'Liga llena' : 'Agregar equipo'}
         variant="outline"
         tone="cyan"
         disabled={full || available.length === 0}
         onPress={() => setPicking(true)}
       />
 
-      <Text style={globalStyles.sectionTitle}>Franquicias ({teams.length})</Text>
+      <Text style={globalStyles.sectionTitle}>Equipos ({teams.length})</Text>
 
       {teams.length === 0 ? (
         <EmptyState icon="shield-outline" message="Nadie se ha inscrito todavia" />
@@ -178,7 +178,7 @@ export default function ManageEnrolledScreen({ route, navigation }) {
           return (
           <View key={e.id} style={[styles.row, i === teams.length - 1 && styles.rowLast]}>
             <ListItem
-              title={team.name ?? 'Franquicia'}
+              title={team.name ?? 'Equipo'}
               subtitle={`Cap. ${team.captain?.firstName ?? ''} ${team.captain?.lastName ?? ''}`.trim()}
               uri={team.logoUrl}
               avatarName={team.name ?? '?'}
@@ -186,10 +186,10 @@ export default function ManageEnrolledScreen({ route, navigation }) {
               onPress={() => team.id && navigation.navigate('TeamProfile', { id: team.id })}
               trailing={
                 <TouchableOpacity
-                  onPress={() => removeTeam(e.id, team.name ?? 'la franquicia')}
+                  onPress={() => removeTeam(e.id, team.name ?? 'la equipo')}
                   hitSlop={16}
                   accessibilityRole="button"
-                  accessibilityLabel={`Quitar a ${team.name ?? 'franquicia'}`}
+                  accessibilityLabel={`Quitar a ${team.name ?? 'equipo'}`}
                 >
                   <Ionicons name="close" size={20} color={colors.textDim} />
                 </TouchableOpacity>
@@ -243,7 +243,7 @@ export default function ManageEnrolledScreen({ route, navigation }) {
 
       <ActionSheet
         visible={picking}
-        title="Agregar franquicia"
+        title="Agregar equipo"
         subtitle={`${available.length} disponibles`}
         actions={available.map((t) => ({ key: t.id, label: t.name, icon: 'shield-outline' }))}
         onSelect={addTeam}

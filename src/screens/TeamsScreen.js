@@ -6,7 +6,7 @@ import Screen from '../components/Screen';
 import Chips from '../components/Chips';
 import SearchInput from '../components/SearchInput';
 import EmptyState from '../components/EmptyState';
-import ListItem from '../components/ListItem';
+import TeamCard from '../components/TeamCard';
 import Fab from '../components/Fab';
 
 export default function TeamsScreen({ navigation }) {
@@ -50,7 +50,8 @@ export default function TeamsScreen({ navigation }) {
       fab={
         user ? (
           <Fab
-            accessibilityLabel="Nueva franquicia"
+            image={require('../../assets/add-team-icon.png')}
+            accessibilityLabel="Nueva equipo"
             onPress={() => navigation.navigate('CreateTeam')}
           />
         ) : null
@@ -65,25 +66,19 @@ export default function TeamsScreen({ navigation }) {
       <Chips options={options} value={filter} onChange={setFilter} />
 
       {filtered.length === 0 ? (
-        <EmptyState icon="basketball-outline" message="No se encontraron franquicias" />
+        <EmptyState icon="basketball-outline" message="No se encontraron equipos" />
       ) : (
-        filtered.map((t, i) => {
-          const players = t._count?.players ?? 0;
-          const captain = t.captain
-            ? `${t.captain.firstName} ${t.captain.lastName}`
-            : 'Sin capitan';
-          return (
-            <ListItem
-              key={t.id}
-              title={t.name}
-              subtitle={`${captain} · ${players} ${players === 1 ? 'jugador' : 'jugadores'}`}
-              uri={t.logoUrl}
-              avatarName={t.name}
-              last={i === filtered.length - 1}
-              onPress={() => navigation.navigate('TeamProfile', { id: t.id })}
-            />
-          );
-        })
+        filtered.map((t, i) => (
+          <TeamCard
+            key={t.id}
+            team={t}
+            canManage={!!user && (t.captainId === user.id || user.role === 'ADMIN')}
+            last={i === filtered.length - 1}
+            onPress={() => navigation.navigate('TeamProfile', { id: t.id })}
+            onManage={() => navigation.navigate('ManageTeam', { id: t.id })}
+            onDeleted={load}
+          />
+        ))
       )}
     </Screen>
   );

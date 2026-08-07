@@ -13,12 +13,12 @@ export const globalStyles = StyleSheet.create({
 
   // Titulos: siempre fuente pixel y MAYUSCULAS, igual que .page-title en la web.
   pageTitle: {
-    fontFamily: fonts.arcade,
-    fontSize: 18,
-    lineHeight: 30,
+    fontFamily: fonts.bodyBold,
+    fontSize: 25,
+    lineHeight: 35,
     color: colors.textMain,
     textTransform: 'uppercase',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   pageSubtitle: {
     fontFamily: fonts.body,

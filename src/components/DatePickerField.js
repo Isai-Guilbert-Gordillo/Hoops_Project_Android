@@ -58,6 +58,7 @@ export default function DatePickerField({ label, value, onChange, placeholder })
             {displayText}
           </Text>
           <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />
+          
         </View>
       </Pressable>
 

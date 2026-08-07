@@ -103,7 +103,7 @@ export default function ScheduleScreen({ route, navigation }) {
     : null;
 
   async function generate() {
-    if (T < 2) return notify('Faltan franquicias', 'Hacen falta al menos 2 inscritas.');
+    if (T < 2) return notify('Faltan equipos', 'Hacen falta al menos 2 inscritas.');
     if (weekdays.length === 0) return notify('Falta el dia', 'Elige al menos un dia de juego.');
     if (times.length === 0) return notify('Falta el horario', 'Agrega al menos un horario.');
 
@@ -231,7 +231,7 @@ export default function ScheduleScreen({ route, navigation }) {
     <Screen onRefresh={onRefresh} refreshing={refreshing}>
       <Text style={globalStyles.pageTitle}>Calendario</Text>
       <Text style={globalStyles.pageSubtitle}>
-        {tournament.name} · {T} {T === 1 ? 'franquicia' : 'franquicias'}
+        {tournament.name} · {T} {T === 1 ? 'equipos' : 'equipos'}
       </Text>
 
       {busy && (
@@ -246,7 +246,7 @@ export default function ScheduleScreen({ route, navigation }) {
           {T < 2 ? (
             <EmptyState
               icon="people-outline"
-              message="Inscribe al menos 2 franquicias para armar el rol"
+              message="Inscribe al menos 2 equipos para armar el rol"
             />
           ) : (
             <>
@@ -294,7 +294,7 @@ export default function ScheduleScreen({ route, navigation }) {
                   {totalGames} partidos · {rounds} jornadas
                 </Text>
                 <Text style={styles.summaryLine}>
-                  Cada franquicia juega una vez contra cada rival, alternando local y visitante.
+                  Cada equipo juega una vez contra cada rival, alternando local y visitante.
                 </Text>
                 {firstDay && lastDay && (
                   <Text style={styles.summaryLine}>
@@ -421,7 +421,7 @@ function MatchEditor({ match, teams, tournamentId, onClose, onSaved, onOpenScore
   const [picking, setPicking] = useState(null); // 'home' | 'away'
   const [saving, setSaving] = useState(false);
 
-  const nameOf = (teamId) => teams.find((t) => t.id === teamId)?.name ?? 'Elegir franquicia';
+  const nameOf = (teamId) => teams.find((t) => t.id === teamId)?.name ?? 'Elegir equipo';
 
   async function save() {
     if (!home || !away) return notify('Faltan equipos', 'Elige local y visitante.');

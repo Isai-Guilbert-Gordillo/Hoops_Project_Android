@@ -73,13 +73,13 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   title: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 16,
-    color: colors.textMain,
+    fontFamily: fonts.arcade,
+    fontSize: 12,
+    color: '#eec3af',
   },
   subtitle: {
     fontFamily: fonts.body,
-    fontSize: 13,
+    fontSize: 20,
     color: colors.textMuted,
   },
 });
